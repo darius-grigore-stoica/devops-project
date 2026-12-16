@@ -1,13 +1,23 @@
-FROM node AS build
+FROM node:22-alpine AS build
 
-WORKDIR /app
+WORKDIR /src
 
-COPY package.json ./
+COPY package.json package-lock.json ./
 
 RUN npm install
 
-COPY --from_build node_modules ./
+COPY . ./
 
-EXPOSE 5173
+RUN npm run build
 
-RUN ["npm", "run", "dev"]
+FROM nginx:1.27-alpine AS final
+
+WORKDIR /app
+
+COPY --from=build /src/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+CMD ["nginx", "-g", "daemon off;"]
