@@ -1,0 +1,47 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+
+# .NET
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.cache
+appsettings.Development.local.json
+
+# Node / React
+node_modules/
+dist/
+build/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+
+# Logs
+*.log
+logs/
