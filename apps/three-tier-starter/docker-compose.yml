@@ -21,3 +21,5 @@ services:
       APP_USER_PASSWORD: AppPassword123!
     ports:
       - "1521:1521"
+    volumes:
+      - ./db/init:/container-entrypoint-initdb.d

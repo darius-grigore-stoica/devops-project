@@ -1,0 +1,48 @@
+on:
+  push:
+    branches: [ main ]
+  
+permissions:
+    id-token: write
+    contents: read
+
+env:
+  AWS_REGION: eu-north-1
+  AWS_ROLE_ARN: arn:aws:iam::988436492975:role/github-actions-ecr-push
+  ECR_REGISTRY: 988436492975.dkr.ecr.eu-north-1.amazonaws.com
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and save images
+        run: |
+          docker build -t $ECR_REGISTRY/daily-word-api:${{ github.sha }} -t $ECR_REGISTRY/daily-word-api:latest ./apps/three-tier-starter/api
+          docker build -t $ECR_REGISTRY/daily-word-web:${{ github.sha }} -t $ECR_REGISTRY/daily-word-web:latest ./apps/three-tier-starter/web
+          docker save -o api-image.tar $ECR_REGISTRY/daily-word-api:${{ github.sha }} $ECR_REGISTRY/daily-word-api:latest
+          docker save -o web-image.tar $ECR_REGISTRY/daily-word-web:${{ github.sha }} $ECR_REGISTRY/daily-word-web:latest
+      - uses: actions/upload-artifact@v4
+        with: 
+          name: docker-images
+          path: "*-image.tar"
+  push:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: docker-images
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - name: Load and push images
+        run: | 
+          docker load -i api-image.tar
+          docker load -i web-image.tar
+          docker push $ECR_REGISTRY/daily-word-api:${{ github.sha }}
+          docker push $ECR_REGISTRY/daily-word-api:latest
+          docker push $ECR_REGISTRY/daily-word-web:${{ github.sha }}
+          docker push $ECR_REGISTRY/daily-word-web:latest
