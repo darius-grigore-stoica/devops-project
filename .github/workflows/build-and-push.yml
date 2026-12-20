@@ -3,7 +3,6 @@ on:
     branches: [ main ]
   
 permissions:
-    id-token: write
     contents: read
 
 env:
@@ -27,6 +26,8 @@ jobs:
           name: docker-images
           path: "*-image.tar"
   push:
+    permissions:
+      id-token: write
     needs: build
     runs-on: ubuntu-latest
     steps:
