@@ -13,16 +13,19 @@ env:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         include:
           - service: api
             repo: daily-word-api
-            context: ./apps/three-tier-started/api
+            context: ./apps/three-tier-starter/api
           - service: web
             repo: daily-word-web
-            context: ./apps/three-tier-started/web
+            context: ./apps/three-tier-starter/web
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
